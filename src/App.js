@@ -5,14 +5,31 @@ import './styles.css';
 
 function App() {
   const [logueado, setLogueado] = useState(false);
+  const [usuarioActual, setUsuarioActual] = useState('');
+
+  const handleLogin = (nombreUsuario) => {
+    setUsuarioActual(nombreUsuario);
+    setLogueado(true);
+    console.log(`🔐 Usuario ${nombreUsuario} ha iniciado sesión`);
+  };
+
+  const handleLogout = () => {
+    console.log(`👋 Usuario ${usuarioActual} ha cerrado sesión`);
+    setUsuarioActual('');
+    setLogueado(false);
+  };
 
   return (
     <div className="app-container">
       <h1 className="titulo-principal">Gestor de Tareas 🚀</h1>
       
-      <Login />
+      <Login 
+        onLogin={handleLogin}
+        onLogout={handleLogout}
+        usuarioActual={usuarioActual}
+      />
       
-      {logueado && <ListaTareas />}
+      {logueado && <ListaTareas nombreUsuario={usuarioActual} />}
       
       <div style={{ marginTop: '20px', textAlign: 'center' }}>
         <button 

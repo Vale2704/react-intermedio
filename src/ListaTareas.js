@@ -1,32 +1,39 @@
 import { useState, useEffect } from 'react';
 import Tarea from './Tarea';
 
-function ListaTareas() {
+function ListaTareas({ nombreUsuario }) {
   const [tareas, setTareas] = useState([]);
   const [nuevaTarea, setNuevaTarea] = useState('');
   const [mostrarGuardado, setMostrarGuardado] = useState(false);
 
+  // Clave única para cada usuario en localStorage
+  const claveUsuario = `tareas_${nombreUsuario.toLowerCase().replace(/\s+/g, '_')}`;
+
   // Cargar tareas desde localStorage al montar el componente
   useEffect(() => {
-    const tareasGuardadas = localStorage.getItem('tareas');
+    const tareasGuardadas = localStorage.getItem(claveUsuario);
     if (tareasGuardadas) {
       try {
         const tareasParseadas = JSON.parse(tareasGuardadas);
         setTareas(tareasParseadas);
+        console.log(`📂 Cargadas ${tareasParseadas.length} tareas para ${nombreUsuario}`);
       } catch (error) {
         console.error('Error al cargar tareas:', error);
         setTareas([]);
       }
+    } else {
+      console.log(`🆕 Lista nueva para ${nombreUsuario}`);
+      setTareas([]);
     }
-  }, []);
+  }, [claveUsuario, nombreUsuario]);
 
   // Guardar tareas en localStorage automáticamente cada vez que cambien
   useEffect(() => {
     // Solo guardar si hay tareas y no es la carga inicial
     if (tareas.length > 0) {
       try {
-        localStorage.setItem('tareas', JSON.stringify(tareas));
-        console.log('✅ Tareas guardadas automáticamente:', tareas.length, 'tareas');
+        localStorage.setItem(claveUsuario, JSON.stringify(tareas));
+        console.log(`✅ Tareas guardadas automáticamente para ${nombreUsuario}:`, tareas.length, 'tareas');
         // Mostrar indicador de guardado
         setMostrarGuardado(true);
         setTimeout(() => setMostrarGuardado(false), 2000);
@@ -34,13 +41,13 @@ function ListaTareas() {
         console.error('Error al guardar tareas:', error);
       }
     }
-  }, [tareas]);
+  }, [tareas, claveUsuario, nombreUsuario]);
 
   // Función para guardar manualmente (backup)
   const guardarTareas = () => {
     try {
-      localStorage.setItem('tareas', JSON.stringify(tareas));
-      console.log('💾 Tareas guardadas manualmente:', tareas.length, 'tareas');
+      localStorage.setItem(claveUsuario, JSON.stringify(tareas));
+      console.log(`💾 Tareas guardadas manualmente para ${nombreUsuario}:`, tareas.length, 'tareas');
       setMostrarGuardado(true);
       setTimeout(() => setMostrarGuardado(false), 2000);
     } catch (error) {
@@ -62,8 +69,8 @@ function ListaTareas() {
       
       // Guardado inmediato
       try {
-        localStorage.setItem('tareas', JSON.stringify(nuevasTareas));
-        console.log('⚡ Tarea agregada y guardada instantáneamente');
+        localStorage.setItem(claveUsuario, JSON.stringify(nuevasTareas));
+        console.log(`⚡ Tarea agregada y guardada instantáneamente para ${nombreUsuario}`);
         setMostrarGuardado(true);
         setTimeout(() => setMostrarGuardado(false), 2000);
       } catch (error) {
@@ -78,8 +85,8 @@ function ListaTareas() {
     
     // Guardado inmediato
     try {
-      localStorage.setItem('tareas', JSON.stringify(nuevasTareas));
-      console.log('🗑️ Tarea eliminada y guardada instantáneamente');
+      localStorage.setItem(claveUsuario, JSON.stringify(nuevasTareas));
+      console.log(`🗑️ Tarea eliminada y guardada instantáneamente para ${nombreUsuario}`);
       setMostrarGuardado(true);
       setTimeout(() => setMostrarGuardado(false), 2000);
     } catch (error) {
@@ -95,8 +102,8 @@ function ListaTareas() {
     
     // Guardado inmediato
     try {
-      localStorage.setItem('tareas', JSON.stringify(nuevasTareas));
-      console.log('✅ Tarea actualizada y guardada instantáneamente');
+      localStorage.setItem(claveUsuario, JSON.stringify(nuevasTareas));
+      console.log(`✅ Tarea actualizada y guardada instantáneamente para ${nombreUsuario}`);
       setMostrarGuardado(true);
       setTimeout(() => setMostrarGuardado(false), 2000);
     } catch (error) {
@@ -113,7 +120,7 @@ function ListaTareas() {
       )}
       <h2 className="titulo-lista">Lista de Tareas 📝</h2>
       <div style={{ textAlign: 'center', marginBottom: '15px', fontSize: '14px', color: '#666' }}>
-        {tareas.length > 0 ? `📊 ${tareas.length} tareas guardadas automáticamente` : '📝 Agrega tu primera tarea'}
+        {tareas.length > 0 ? `📊 ${tareas.length} tareas de ${nombreUsuario} guardadas automáticamente` : `📝 ${nombreUsuario}, agrega tu primera tarea`}
       </div>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '20px' }}>
         <input

@@ -1,25 +1,27 @@
 import { useState } from 'react';
 
-function Login() {
+function Login({ onLogin, onLogout, usuarioActual }) {
   const [logueado, setLogueado] = useState(false);
   const [nombreUsuario, setNombreUsuario] = useState('');
 
   const handleLogin = () => {
     if (nombreUsuario.trim() !== '') {
       setLogueado(true);
+      onLogin(nombreUsuario.trim());
     }
   };
 
   const handleLogout = () => {
     setLogueado(false);
     setNombreUsuario('');
+    onLogout();
   };
 
   return (
     <div className="form-container">
       {logueado ? (
         <>
-          <h2 className="titulo-bienvenida">Bienvenido de nuevo, {nombreUsuario} 👋</h2>
+          <h2 className="titulo-bienvenida">Bienvenido de nuevo, {usuarioActual} 👋</h2>
           <div style={{ textAlign: 'center' }}>
             <button onClick={handleLogout} className="btn-bt21">Cerrar sesión</button>
           </div>
